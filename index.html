@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How does your construction waste compare? | SmartWaste benchmarks</title>
+<style>
+    :root {
+        --navy: #1d1735;
+        --navy-2: #2d2750;
+        --crimson: #e4003a;
+        --green: #0e7c5a;
+        --ink: #1d1735;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --bg: #f7f7fa;
+        --card: #ffffff;
+        --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        font-family: var(--font);
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        padding: 24px 16px;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 28px;
+        margin-bottom: 18px;
+    }
+    .brand {
+        font-size: 20px; letter-spacing: -0.3px; color: var(--navy);
+        margin-bottom: 4px;
+    }
+    .brand b { font-weight: 800; }
+    .eyebrow {
+        font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px;
+        color: var(--muted); font-weight: 600;
+    }
+    h1 {
+        font-size: 26px; line-height: 1.2; color: var(--navy);
+        margin: 14px 0 8px; font-weight: 800; letter-spacing: -0.5px;
+    }
+    .lede { color: var(--muted); font-size: 15px; }
+    label { display: block; font-weight: 600; font-size: 14px; margin: 18px 0 8px; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg button {
+        font-family: var(--font); font-size: 14px; font-weight: 600;
+        padding: 12px 10px; border: 1.5px solid var(--line); border-radius: 10px;
+        background: #fff; color: var(--ink); cursor: pointer; text-align: left;
+        transition: border-color .12s, background .12s;
+    }
+    .seg button small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+    .seg button:hover { border-color: var(--navy-2); }
+    .seg button.active { border-color: var(--navy); background: #f4f3f8; }
+    .seg button.active small { color: var(--navy-2); }
+    .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    input[type="number"], input[type="text"], input[type="email"] {
+        width: 100%; font-family: var(--font); font-size: 16px;
+        padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px;
+        color: var(--ink); background: #fff;
+    }
+    input:focus { outline: none; border-color: var(--navy); }
+    .btn {
+        font-family: var(--font); font-size: 16px; font-weight: 700;
+        width: 100%; padding: 15px; border: none; border-radius: 10px;
+        background: var(--navy); color: #fff; cursor: pointer; margin-top: 22px;
+        transition: background .12s;
+    }
+    .btn:hover { background: var(--navy-2); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .err { color: var(--crimson); font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+    /* result */
+    #result { display: none; }
+    .headline {
+        font-size: 15px; color: var(--muted); margin-bottom: 4px;
+    }
+    .gap-big {
+        font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1.05;
+        margin: 2px 0 6px;
+    }
+    .gap-big.worse { color: var(--crimson); }
+    .gap-big.better { color: var(--green); }
+    .gap-sub { font-size: 15px; color: var(--ink); }
+    .bars { margin: 22px 0 6px; }
+    .bar-row { margin-bottom: 14px; }
+    .bar-label { font-size: 13px; font-weight: 600; margin-bottom: 5px; display: flex; justify-content: space-between; }
+    .bar-label span:last-child { color: var(--muted); font-weight: 700; }
+    .bar-track { background: #eeedf2; border-radius: 6px; height: 22px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width .5s ease; }
+    .bar-fill.bm { background: var(--navy); }
+    .bar-fill.you-worse { background: var(--crimson); }
+    .bar-fill.you-better { background: var(--green); }
+    .note {
+        background: #f4f3f8; border-left: 3px solid var(--navy); border-radius: 0 8px 8px 0;
+        padding: 14px 16px; font-size: 14px; margin-top: 8px; color: var(--navy-2);
+    }
+    .trend { font-size: 13px; color: var(--muted); margin-top: 14px; }
+
+    /* gate */
+    .gate {
+        margin-top: 22px; border-top: 1px solid var(--line); padding-top: 22px;
+    }
+    .gate h2 { font-size: 19px; color: var(--navy); font-weight: 800; margin-bottom: 4px; }
+    .gate p.sub { color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--ink); }
+    .check input { margin-top: 3px; }
+    .enq { margin: 6px 0 4px; }
+    .enq-opt {
+        display: flex; gap: 11px; align-items: flex-start;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 13px 14px; margin-top: 10px; cursor: pointer; font-size: 14px;
+        transition: border-color .12s, background .12s;
+    }
+    .enq-opt:hover { border-color: var(--navy-2); }
+    .enq-opt input { margin-top: 3px; }
+    .enq-opt.sel { border-color: var(--navy); background: #f4f3f8; }
+    .hp { position: absolute; left: -9999px; }
+    .success { display: none; text-align: center; padding: 12px 0; }
+    .success .tick { font-size: 34px; }
+    .success h2 { color: var(--green); margin: 6px 0; }
+    .foot { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; }
+    @media (max-width: 480px) {
+        .seg, .inputs, .grid2 { grid-template-columns: 1fr; }
+        h1 { font-size: 23px; }
+        .gap-big { font-size: 34px; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+    <!-- INPUT CARD -->
+    <div class="card" id="inputCard">
+        <div class="brand"><b>Smart</b>Waste</div>
+        <div class="eyebrow">UK construction benchmarks 2026</div>
+        <h1>How does your construction waste compare?</h1>
+        <p class="lede">Built from a decade of real project data across 4,791 UK projects. Enter one project to see how its construction waste intensity compares with the sector benchmark for your project type.</p>
+
+        <label>1. What type of project is it?
+            <span class="hint">Benchmarks vary by sector, so this selects the correct comparison.</span>
+        </label>
+        <div class="seg" id="seg">
+            <button data-key="all">All project types<small>Mixed portfolio benchmark</small></button>
+            <button data-key="newbuild">New build, all<small>Any new build project</small></button>
+            <button data-key="commercial">New build, commercial<small>Offices, retail, industrial, health, education</small></button>
+            <button data-key="residential">New build, residential<small>Housing, flats, student, care homes</small></button>
+        </div>
+
+        <label>2. Construction waste generated
+            <span class="hint">Construction phase only. Exclude demolition and excavation waste.</span>
+        </label>
+        <div class="inputs">
+            <div>
+                <input type="number" id="tonnes" placeholder="Tonnes" min="0" step="any" inputmode="decimal">
+                <div class="hint">Tonnes</div>
+            </div>
+            <div>
+                <input type="number" id="gifa" placeholder="Floor area" min="0" step="any" inputmode="decimal">
+                <div class="hint">Gross internal floor area (m&sup2;)</div>
+            </div>
+        </div>
+
+        <button class="btn" id="compareBtn">See how my project compares</button>
+        <div class="err" id="err"></div>
+    </div>
+
+    <!-- RESULT CARD -->
+    <div class="card" id="result">
+        <div class="eyebrow" id="resSector">Result</div>
+        <div class="headline" id="resHeadline"></div>
+        <div class="gap-big" id="resGap"></div>
+        <div class="gap-sub" id="resSub"></div>
+
+        <div class="bars">
+            <div class="bar-row">
+                <div class="bar-label"><span>Your project</span><span id="youVal"></span></div>
+                <div class="bar-track"><div class="bar-fill" id="youBar" style="width:0"></div></div>
+            </div>
+            <div class="bar-row">
+                <div class="bar-label"><span id="bmName">Typical project</span><span id="bmVal"></span></div>
+                <div class="bar-track"><div class="bar-fill bm" id="bmBar" style="width:0"></div></div>
+            </div>
+        </div>
+
+        <div class="note" id="resNote"></div>
+        <div class="trend" id="resTrend"></div>
+
+        <!-- GATE -->
+        <div class="gate" id="gate">
+            <h2>Want to take this further?</h2>
+            <p class="sub">Tell us which applies and the SmartWaste team will be in touch.</p>
+
+            <div class="enq" id="enq">
+                <label class="enq-opt">
+                    <input type="radio" name="enquiry" value="existing_customer">
+                    <span><b>I am an existing SmartWaste customer</b> and would like details of the bespoke SmartWaste benchmark report for my own projects.</span>
+                </label>
+                <label class="enq-opt">
+                    <input type="radio" name="enquiry" value="new_demo">
+                    <span><b>I am new to SmartWaste</b> and would like a free, no obligation online demo.</span>
+                </label>
+            </div>
+
+            <div class="grid2" style="margin-top:14px">
+                <div><input type="text" id="fFirst" placeholder="First name" autocomplete="given-name"></div>
+                <div><input type="text" id="fLast" placeholder="Last name" autocomplete="family-name"></div>
+            </div>
+            <div style="margin-top:12px"><input type="email" id="fEmail" placeholder="Work email" autocomplete="email"></div>
+            <div class="grid2" style="margin-top:12px">
+                <div><input type="text" id="fCompany" placeholder="Company" autocomplete="organization"></div>
+                <div><input type="text" id="fRole" placeholder="Job title" autocomplete="organization-title"></div>
+            </div>
+
+            <!-- honeypot -->
+            <input type="text" id="fHp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <label class="check"><input type="checkbox" id="fTerms"> I agree to BRE contacting me about this request and storing my details in line with the privacy notice.</label>
+            <label class="check"><input type="checkbox" id="fMkt"> Send me occasional SmartWaste updates and research.</label>
+
+            <button class="btn" id="unlockBtn" disabled>Send my enquiry</button>
+            <div class="err" id="gateErr"></div>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="success" id="success">
+            <div class="tick">&#10004;</div>
+            <h2>Thank you</h2>
+            <p id="okMsg"></p>
+        </div>
+    </div>
+
+    <p class="foot">SmartWaste by BRE &middot; Benchmarks are median values from UK Construction Benchmarks 2026 (2016 to 2025).</p>
+</div>
+
+<script>
+(function () {
+    // 2025 median benchmarks, tonnes construction waste per 100m2 floor area.
+    // Source: UK Construction Benchmarks 2026, Appendix C (KPI 22, 24, 26, 28).
+    var BENCHMARKS = {
+        all:         { label: 'All project types',        bmName: 'Typical project, all types',     m2025: 6.6,  m10yr: 6.0 },
+        newbuild:    { label: 'New build, all',           bmName: 'Typical new build project',      m2025: 9.0,  m10yr: 7.0 },
+        commercial:  { label: 'New build, commercial',    bmName: 'Typical commercial new build',   m2025: 6.8,  m10yr: 5.8 },
+        residential: { label: 'New build, residential',   bmName: 'Typical residential new build',  m2025: 11.3, m10yr: 9.6 }
+    };
+
+    var sector = null;
+    var lastResult = null;
+
+    var seg = document.getElementById('seg');
+    var tonnesEl = document.getElementById('tonnes');
+    var gifaEl = document.getElementById('gifa');
+    var errEl = document.getElementById('err');
+    var resultCard = document.getElementById('result');
+
+    seg.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        sector = b.getAttribute('data-key');
+        var all = seg.querySelectorAll('button');
+        for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+        b.classList.add('active');
+    });
+
+    document.getElementById('compareBtn').addEventListener('click', function () {
+        errEl.textContent = '';
+        if (!sector) { errEl.textContent = 'Please choose a project type.'; return; }
+        var t = parseFloat(tonnesEl.value);
+        var a = parseFloat(gifaEl.value);
+        if (!(t > 0) || !(a > 0)) { errEl.textContent = 'Please enter a waste tonnage and a floor area greater than zero.'; return; }
+
+        var rate = (t / a) * 100;                 // tonnes per 100m2
+        var bm = BENCHMARKS[sector];
+        var gapPct = ((rate - bm.m2025) / bm.m2025) * 100;
+        var worse = rate > bm.m2025;
+
+        lastResult = { sector: sector, sectorLabel: bm.label, tonnes: t, gifa: a, rate: rate, benchmark: bm.m2025, gapPct: gapPct, worse: worse };
+        render(rate, bm, gapPct, worse);
+    });
+
+    function fmt(n, d) { return Number(n).toFixed(d === undefined ? 1 : d); }
+
+    function render(rate, bm, gapPct, worse) {
+        document.getElementById('resSector').textContent = bm.label + ' \u00b7 waste per 100m\u00b2';
+        var absGap = Math.abs(gapPct);
+
+        var gapEl = document.getElementById('resGap');
+        if (Math.abs(rate - bm.m2025) < 0.05) {
+            gapEl.textContent = 'In line with the benchmark';
+            gapEl.className = 'gap-big';
+            document.getElementById('resHeadline').textContent = 'Your project sits right on the sector benchmark.';
+            document.getElementById('resSub').textContent = '';
+        } else {
+            gapEl.textContent = fmt(absGap, 0) + '% ' + (worse ? 'higher' : 'lower');
+            gapEl.className = 'gap-big ' + (worse ? 'worse' : 'better');
+            document.getElementById('resHeadline').textContent = 'Your construction waste intensity is';
+            document.getElementById('resSub').textContent = (worse ? 'above' : 'below') + ' a typical ' + bm.label.toLowerCase() + ' project.';
+        }
+
+        document.getElementById('youVal').textContent = fmt(rate) + ' t / 100m\u00b2';
+        document.getElementById('bmVal').textContent = fmt(bm.m2025) + ' t / 100m\u00b2';
+        document.getElementById('bmName').textContent = bm.bmName;
+
+        var max = Math.max(rate, bm.m2025) * 1.1;
+        var youBar = document.getElementById('youBar');
+        youBar.style.width = Math.min(100, (rate / max) * 100) + '%';
+        youBar.className = 'bar-fill ' + (worse ? 'you-worse' : 'you-better');
+        document.getElementById('bmBar').style.width = Math.min(100, (bm.m2025 / max) * 100) + '%';
+
+        var note = document.getElementById('resNote');
+        if (worse) {
+            note.innerHTML = 'A higher figure points to waste created at source rather than poorly managed on site. The report\u2019s central finding is that reductions at this stage come from earlier decisions on design, material specification and procurement, not from site management alone. A traditional Site Waste Management Plan will not close this gap on its own.';
+        } else {
+            note.innerHTML = 'Your project is generating less construction waste per 100m\u00b2 than a typical project of this type. Worth noting that the sector benchmark itself has been rising over the past decade, so staying ahead will depend on design and specification choices as much as site practice.';
+        }
+
+        document.getElementById('resTrend').textContent =
+            'Sector context: this benchmark has risen from ' + fmt(bm.m10yr) + ' to ' + fmt(bm.m2025) + ' tonnes per 100m\u00b2 over the past decade. Across the industry, construction waste per 100m\u00b2 is trending the wrong way even as cost efficiency improves.';
+
+        resultCard.style.display = 'block';
+        resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ---- gate ----
+    var unlockBtn = document.getElementById('unlockBtn');
+    var fTerms = document.getElementById('fTerms');
+    var enqRadios = document.querySelectorAll('input[name="enquiry"]');
+
+    function enqSelected() {
+        for (var i = 0; i < enqRadios.length; i++) { if (enqRadios[i].checked) return enqRadios[i].value; }
+        return null;
+    }
+    function refreshGate() { unlockBtn.disabled = !(enqSelected() && fTerms.checked); }
+
+    for (var i = 0; i < enqRadios.length; i++) {
+        enqRadios[i].addEventListener('change', function () {
+            var opts = document.querySelectorAll('.enq-opt');
+            for (var j = 0; j < opts.length; j++) opts[j].classList.remove('sel');
+            if (this.checked) this.closest('.enq-opt').classList.add('sel');
+            refreshGate();
+        });
+    }
+    fTerms.addEventListener('change', refreshGate);
+
+    unlockBtn.addEventListener('click', function () {
+        var gateErr = document.getElementById('gateErr');
+        gateErr.textContent = '';
+        var enquiry = enqSelected();
+        var first = document.getElementById('fFirst').value.trim();
+        var last = document.getElementById('fLast').value.trim();
+        var email = document.getElementById('fEmail').value.trim();
+        var company = document.getElementById('fCompany').value.trim();
+        var role = document.getElementById('fRole').value.trim();
+
+        if (!enquiry) { gateErr.textContent = 'Please choose one of the options above.'; return; }
+        if (!first || !last || !email || !company) { gateErr.textContent = 'Please complete name, email and company.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { gateErr.textContent = 'Please enter a valid email address.'; return; }
+        if (!fTerms.checked) { gateErr.textContent = 'Please agree to the contact and privacy terms.'; return; }
+
+        var isExisting = enquiry === 'existing_customer';
+        var enquiryLabel = isExisting
+            ? 'Existing SmartWaste customer, bespoke benchmark report'
+            : 'New to SmartWaste, software demo request';
+        var subject = isExisting
+            ? 'SmartWaste Benchmark - Existing customer report'
+            : 'SmartWaste Benchmark - Demo request';
+
+        // Build CRM notes with the qualifying data captured by the comparison.
+        var r = lastResult || {};
+        var notes = 'SmartWaste Benchmark Comparison\n';
+        notes += '================================\n\n';
+        notes += 'Enquiry type: ' + enquiryLabel + '\n\n';
+        notes += 'Project type: ' + (r.sectorLabel || '-') + '\n';
+        notes += 'Construction waste: ' + (r.tonnes || '-') + ' tonnes\n';
+        notes += 'Floor area: ' + (r.gifa || '-') + ' m2\n';
+        notes += 'Waste intensity: ' + (r.rate != null ? r.rate.toFixed(2) : '-') + ' t/100m2\n';
+        notes += 'Sector benchmark (2025 median): ' + (r.benchmark || '-') + ' t/100m2\n';
+        notes += 'Gap to benchmark: ' + (r.gapPct != null ? (r.gapPct > 0 ? '+' : '') + r.gapPct.toFixed(0) + '%' : '-') + '\n';
+        notes += '\nCompleted: ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        notes += '\nMarketing consent: ' + (document.getElementById('fMkt').checked ? 'Yes' : 'No');
+
+        var leadData = {
+            firstname: first,
+            lastname: last,
+            email: email,
+            company: company,
+            job_title: role,
+            // CRM routing fields, matched to the live SmartWaste assessment flow
+            subject: subject,
+            legal_entity: 'BRE1',
+            consent_topic: 'SmartWaste',
+            event: 'SmartWaste Benchmark',
+            task: 'Tracey Oldcorn',
+            // Enquiry routing: the Power Automate flow should branch on this to set
+            // the right owner/queue (existing customer vs new business demo).
+            enquiry_type: enquiry,
+            terms_consent: fTerms.checked,
+            walkthrough_request: !isExisting,
+            marketing_consent: document.getElementById('fMkt').checked,
+            notes: notes
+        };
+
+        // Honeypot: skip the webhook if filled (bot).
+        var isBot = document.getElementById('fHp').value.length > 0;
+
+        // DEMO INSTANCE: submissions are not sent to the live CRM.
+        var DEMO_MODE = true;
+
+        // Reuses the live Power Automate / D365 endpoint from the assessment tool.
+        // Confirm with the web team whether to keep this flow or point to a dedicated one.
+        if (!isBot && !DEMO_MODE) {
+            fetch('https://e139d921c8dae450853fa9df51cdad.a3.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/9b5783ea37194f06ad09a7b58e4b722c/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=vSeN8uU59rPjUFIQqx-6x1gzE90fJQK9ZnbjFBZRltI', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(leadData)
+            }).catch(function (err) { console.log('Webhook error:', err); });
+        }
+
+        document.getElementById('gate').style.display = 'none';
+        document.getElementById('okMsg').textContent = isExisting
+            ? 'A member of the SmartWaste team will be in touch at ' + email + ' about the bespoke benchmark report for your projects.'
+            : 'A member of the SmartWaste team will be in touch at ' + email + ' to arrange your free online demo.';
+        document.getElementById('success').style.display = 'block';
+        document.getElementById('success').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+})();
+</script>
+</body>
+</html>
